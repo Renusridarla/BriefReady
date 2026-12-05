@@ -54,12 +54,6 @@ export default function Navbar({
               >
                 Classification Rules
               </a>
-              <a
-                href="#examples"
-                className="whitespace-nowrap transition-colors hover:text-violet-700 dark:hover:text-violet-400"
-              >
-                Examples
-              </a>
             </div>
           )}
         </div>

@@ -7,8 +7,6 @@ import {
   Clock,
   Eraser,
   FileEdit,
-  FilePlus2,
-  FolderKanban,
   HelpCircle,
   History,
   LayoutGrid,
@@ -21,11 +19,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { analyzeClientRequest } from '../services/api';
-import {
-  SAMPLE_PRESETS,
-  SAMPLE_REQUEST,
-  formatQuestionsAsEmail,
-} from '../utils/formatters';
+import { formatQuestionsAsEmail } from '../utils/formatters';
 import {
   deleteSavedDraft,
   getSavedDrafts,
@@ -161,11 +155,6 @@ export default function AnalysisDashboard({
       handledPresetRef.current = null;
     }
   }, [pendingPreset]);
-
-  const handleLoadSample = (text = SAMPLE_REQUEST) => {
-    setRequestText(text);
-    setError('');
-  };
 
   const handleClear = () => {
     setRequestText('');
@@ -397,50 +386,6 @@ export default function AnalysisDashboard({
             </div>
           </div>
 
-          {/* Preset Client Scenarios */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center gap-2">
-              <FolderKanban className="h-4 w-4 text-violet-600 dark:text-violet-400" />
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                Client Request Templates
-              </h2>
-            </div>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Click any scenario to load it into the editor.
-            </p>
-
-            <div className="mt-3 space-y-2.5">
-              {SAMPLE_PRESETS.map((preset) => {
-                const isSelected = requestText.trim() === preset.text;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    disabled={isAnalyzing}
-                    onClick={() => handleLoadSample(preset.text)}
-                    className={`w-full cursor-pointer rounded-xl border p-3 text-left transition-all ${
-                      isSelected
-                        ? 'border-violet-400 bg-violet-50/70 dark:border-violet-500/50 dark:bg-violet-500/15'
-                        : 'border-slate-200 bg-slate-50/60 hover:border-violet-300 hover:bg-white dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-violet-500/40 dark:hover:bg-slate-800/70'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-slate-900 dark:text-white">
-                        {preset.label}
-                      </span>
-                      <span className="rounded-full bg-violet-100/80 px-2 py-0.5 text-[10px] font-semibold text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">
-                        {preset.tag}
-                      </span>
-                    </div>
-                    <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                      {preset.text}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           {/* Session History (In-Memory Only) */}
           {sessionHistory.length > 0 && (
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
@@ -556,7 +501,7 @@ export default function AnalysisDashboard({
                   <strong className="text-slate-900 dark:text-white">
                     Unclear:
                   </strong>{' '}
-                  Subjective phrases like “simple” or “quickly”.
+                  Subjective or vague phrasing needing clarity.
                 </span>
               </li>
               <li className="flex items-start gap-2">
@@ -607,7 +552,7 @@ export default function AnalysisDashboard({
               maxLength={MAX_CHARS}
               value={requestText}
               onChange={(e) => setRequestText(e.target.value)}
-              placeholder="Example: Build a simple shopping website with login, product pages and payment options."
+              placeholder="Paste or type your client's project request here..."
               className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50/50 p-4 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/15 dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-violet-500 dark:focus:bg-slate-950"
             />
 
@@ -623,15 +568,6 @@ export default function AnalysisDashboard({
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => handleLoadSample(SAMPLE_REQUEST)}
-                  disabled={isAnalyzing}
-                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-violet-300 hover:bg-violet-50/50 hover:text-violet-700 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-violet-500/40 dark:hover:text-violet-300"
-                >
-                  <FilePlus2 className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" />
-                  <span>Sample Request</span>
-                </button>
 
                 <button
                   type="button"

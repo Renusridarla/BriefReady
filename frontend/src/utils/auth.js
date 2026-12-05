@@ -10,33 +10,6 @@ export const USER_ROLES = [
   'Client / Stakeholder',
 ];
 
-export const QUICK_PROFILES = [
-  {
-    id: 'quick-alex',
-    name: 'Alex Rivera',
-    email: 'alex@briefready.demo',
-    role: 'Freelancer',
-    avatarColor: 'bg-violet-600',
-    tagline: 'Scopes client web & mobile builds',
-  },
-  {
-    id: 'quick-priya',
-    name: 'Priya Nair',
-    email: 'priya@briefready.demo',
-    role: 'Product Manager',
-    avatarColor: 'bg-indigo-600',
-    tagline: 'Turns stakeholder notes into specs',
-  },
-  {
-    id: 'quick-sam',
-    name: 'Sam Chen',
-    email: 'sam@briefready.demo',
-    role: 'Agency Lead',
-    avatarColor: 'bg-emerald-600',
-    tagline: 'Qualifies inbound project leads',
-  },
-];
-
 async function hashPassword(password) {
   if (typeof crypto !== 'undefined' && crypto.subtle) {
     const data = new TextEncoder().encode(`briefready::${password}`);
@@ -148,7 +121,7 @@ export async function signInWithPassword({ email, password }) {
   const users = getRegisteredUsers();
   const found = users.find((u) => u.email === cleanEmail);
   if (!found) {
-    throw new Error('No account found for that email. Try creating an account or using Quick Login.');
+    throw new Error('No account found for that email. Please create an account first.');
   }
 
   const candidateHash = await hashPassword(password);
@@ -161,18 +134,6 @@ export async function signInWithPassword({ email, password }) {
     name: found.name,
     email: found.email,
     role: found.role,
-    isGuest: false,
-  };
-  saveActiveSession(sessionUser);
-  return sessionUser;
-}
-
-export function signInQuickProfile(profile) {
-  const sessionUser = {
-    id: profile.id,
-    name: profile.name,
-    email: profile.email,
-    role: profile.role,
     isGuest: false,
   };
   saveActiveSession(sessionUser);

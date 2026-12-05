@@ -291,7 +291,7 @@ export default function EditableBrief({
         label="Technical Constraints (Explicitly Stated Only)"
         items={brief.technicalConstraints}
         onChange={(val) => updateField('technicalConstraints', val)}
-        placeholder="e.g. React, Stripe, AWS..."
+        placeholder="Enter technical constraint..."
         emptyMessage="None explicitly stated in the client request."
       />
 
