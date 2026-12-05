@@ -16,7 +16,6 @@ export default function ClarificationQuestions({
   questions,
   projectTitle,
   showEmailDraft = false,
-  currentUser = null,
   onNotify,
 }) {
   const [checkedMap, setCheckedMap] = useState({});
@@ -41,8 +40,8 @@ export default function ClarificationQuestions({
   }, [questions, checkedMap]);
 
   const generatedEmailDraft = useMemo(
-    () => formatQuestionsAsEmail(pendingQuestions, projectTitle, currentUser),
-    [pendingQuestions, projectTitle, currentUser]
+    () => formatQuestionsAsEmail(pendingQuestions, projectTitle),
+    [pendingQuestions, projectTitle]
   );
 
   const toggleChecked = (idx) => {

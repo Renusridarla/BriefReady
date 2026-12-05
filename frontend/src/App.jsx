@@ -3,10 +3,8 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import LandingPage from './components/LandingPage';
 import AnalysisDashboard from './components/AnalysisDashboard';
-import LoginPage from './components/LoginPage';
 import Toast from './components/Toast';
 import { fetchApiHealth } from './services/api';
-import { clearActiveSession, getActiveSession } from './utils/auth';
 
 function getInitialTheme() {
   try {
@@ -19,11 +17,10 @@ function getInitialTheme() {
 }
 
 export default function App() {
-  const [currentView, setCurrentView] = useState('landing'); // 'landing' | 'login' | 'dashboard'
+  const [currentView, setCurrentView] = useState('landing'); // 'landing' | 'dashboard'
   const [apiStatus, setApiStatus] = useState(null);
   const [pendingPreset, setPendingPreset] = useState(null);
   const [theme, setTheme] = useState(getInitialTheme);
-  const [currentUser, setCurrentUser] = useState(getActiveSession);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
 
@@ -69,30 +66,12 @@ export default function App() {
   };
 
   const handleGetStarted = () => {
-    if (!currentUser) {
-      navigateTo('login');
-      return;
-    }
     navigateTo('dashboard');
   };
 
   const handleTryPreset = (presetText) => {
     setPendingPreset(presetText);
     navigateTo('dashboard');
-  };
-
-  const handleLoginSuccess = (user) => {
-    setCurrentUser(user);
-    showToast(`Signed in as ${user.name}`);
-    navigateTo('dashboard');
-  };
-
-  const handleLogout = () => {
-    clearActiveSession();
-    setCurrentUser(null);
-    setPendingPreset(null);
-    showToast('Signed out cleanly', 'info');
-    navigateTo('login');
   };
 
   return (
@@ -103,33 +82,19 @@ export default function App() {
         apiStatus={apiStatus}
         theme={theme}
         onToggleTheme={handleToggleTheme}
-        currentUser={currentUser}
-        onOpenLogin={() => navigateTo('login')}
-        onLogout={handleLogout}
       />
 
       <main className="flex-1">
-        {currentView === 'landing' && (
+        {currentView === 'landing' ? (
           <LandingPage
             onGetStarted={handleGetStarted}
             onTryPreset={handleTryPreset}
           />
-        )}
-
-        {currentView === 'login' && (
-          <LoginPage
-            onLoginSuccess={handleLoginSuccess}
-            onBackToOverview={() => navigateTo('landing')}
-          />
-        )}
-
-        {currentView === 'dashboard' && (
+        ) : (
           <AnalysisDashboard
             apiStatus={apiStatus}
             pendingPreset={pendingPreset}
             onConsumePreset={() => setPendingPreset(null)}
-            currentUser={currentUser}
-            onOpenLogin={() => navigateTo('login')}
             onNotify={showToast}
           />
         )}

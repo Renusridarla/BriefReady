@@ -24,7 +24,7 @@ import {
   deleteSavedDraft,
   getSavedDrafts,
   saveBriefDraft,
-} from '../utils/auth';
+} from '../utils/drafts';
 import DemoBanner from './DemoBanner';
 import AnalysisResults from './AnalysisResults';
 import EditableBrief from './EditableBrief';
@@ -58,8 +58,6 @@ export default function AnalysisDashboard({
   apiStatus,
   pendingPreset = null,
   onConsumePreset,
-  currentUser = null,
-  onOpenLogin,
   onNotify,
 }) {
   const [requestText, setRequestText] = useState('');
@@ -68,22 +66,12 @@ export default function AnalysisDashboard({
   const [error, setError] = useState('');
   const [analysisResult, setAnalysisResult] = useState(null);
   const [sessionHistory, setSessionHistory] = useState([]);
-  const [savedDrafts, setSavedDrafts] = useState(() =>
-    getSavedDrafts(currentUser?.id)
-  );
+  const [savedDrafts, setSavedDrafts] = useState(() => getSavedDrafts());
   const [workspaceTab, setWorkspaceTab] = useState('all');
 
   const [editableTitle, setEditableTitle] = useState('');
   const [editableBrief, setEditableBrief] = useState(null);
   const handledPresetRef = useRef(null);
-
-  useEffect(() => {
-    setSessionHistory([]);
-    setAnalysisResult(null);
-    setEditableBrief(null);
-    setEditableTitle('');
-    setSavedDrafts(getSavedDrafts(currentUser?.id));
-  }, [currentUser?.id]);
 
   // Real-time local pre-flight diagnostic signals as user types
   const preflightSignals = useMemo(() => {
@@ -174,7 +162,7 @@ export default function AnalysisDashboard({
 
   const handleSaveDraft = () => {
     if (!analysisResult || !editableBrief) return;
-    const updated = saveBriefDraft(currentUser?.id, {
+    const updated = saveBriefDraft({
       projectTitle: editableTitle,
       brief: editableBrief,
       analysisResult,
@@ -193,7 +181,7 @@ export default function AnalysisDashboard({
   };
 
   const handleDeleteDraft = (draftId) => {
-    const updated = deleteSavedDraft(currentUser?.id, draftId);
+    const updated = deleteSavedDraft(draftId);
     setSavedDrafts(updated);
     onNotify?.('Deleted saved draft', 'info');
   };
@@ -202,8 +190,7 @@ export default function AnalysisDashboard({
     if (!analysisResult) return;
     const text = formatQuestionsAsEmail(
       analysisResult.clarificationQuestions,
-      editableTitle,
-      currentUser
+      editableTitle
     );
     await navigator.clipboard.writeText(text);
     onNotify?.('Copied client follow-up email draft');
@@ -233,11 +220,7 @@ export default function AnalysisDashboard({
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-300">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>
-                {currentUser
-                  ? `${currentUser.name} · ${currentUser.role}`
-                  : 'BriefReady Scoping Studio'}
-              </span>
+              <span>BriefReady Scoping Studio</span>
             </div>
             <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
               Project Request Analyzer &amp; Brief Studio
@@ -281,16 +264,6 @@ export default function AnalysisDashboard({
                 </option>
               </select>
             </div>
-
-            {onOpenLogin && (
-              <button
-                type="button"
-                onClick={onOpenLogin}
-                className="cursor-pointer rounded-2xl border border-violet-200 bg-violet-50 px-3.5 py-2 text-xs font-semibold text-violet-700 transition-colors hover:bg-violet-100 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25"
-              >
-                {currentUser ? 'Switch User' : 'Sign In'}
-              </button>
-            )}
           </div>
         </div>
       </div>
@@ -714,14 +687,12 @@ export default function AnalysisDashboard({
                         onReset={handleResetBrief}
                         onSaveDraft={handleSaveDraft}
                         onNotify={onNotify}
-                        currentUser={currentUser}
                       />
                     </div>
                     <div className="xl:col-span-5">
                       <ClarificationQuestions
                         questions={analysisResult.clarificationQuestions}
                         projectTitle={editableTitle}
-                        currentUser={currentUser}
                         onNotify={onNotify}
                       />
                     </div>
@@ -748,7 +719,6 @@ export default function AnalysisDashboard({
                   onReset={handleResetBrief}
                   onSaveDraft={handleSaveDraft}
                   onNotify={onNotify}
-                  currentUser={currentUser}
                   defaultMode="split"
                 />
               )}
@@ -759,7 +729,6 @@ export default function AnalysisDashboard({
                   questions={analysisResult.clarificationQuestions}
                   projectTitle={editableTitle}
                   showEmailDraft
-                  currentUser={currentUser}
                   onNotify={onNotify}
                 />
               )}

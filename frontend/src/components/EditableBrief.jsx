@@ -84,7 +84,7 @@ function EditableStringList({
   );
 }
 
-function BriefDocumentPreview({ projectTitle, brief, currentUser }) {
+function BriefDocumentPreview({ projectTitle, brief }) {
   const renderList = (items, emptyText) =>
     items && items.length > 0 ? (
       <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-300">
@@ -112,9 +112,7 @@ function BriefDocumentPreview({ projectTitle, brief, currentUser }) {
             Project Brief Document
           </span>
           <span className="text-[11px] text-slate-400">
-            {currentUser && !currentUser.isGuest
-              ? `Prepared by ${currentUser.name} (${currentUser.role}) · ${today}`
-              : `Generated ${today}`}
+            Generated {today}
           </span>
         </div>
         <h2 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
@@ -194,7 +192,6 @@ export default function EditableBrief({
   onReset,
   onSaveDraft,
   onNotify,
-  currentUser = null,
   defaultMode = 'edit',
 }) {
   const [copied, setCopied] = useState(false);
@@ -457,7 +454,6 @@ export default function EditableBrief({
         <BriefDocumentPreview
           projectTitle={projectTitle}
           brief={brief}
-          currentUser={currentUser}
         />
       ) : mode === 'split' ? (
         <div className="grid divide-y divide-slate-100 xl:grid-cols-2 xl:divide-x xl:divide-y-0 dark:divide-slate-800">
@@ -466,7 +462,6 @@ export default function EditableBrief({
             <BriefDocumentPreview
               projectTitle={projectTitle}
               brief={brief}
-              currentUser={currentUser}
             />
           </div>
         </div>
