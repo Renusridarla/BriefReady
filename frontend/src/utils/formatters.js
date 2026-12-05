@@ -6,24 +6,28 @@ export const SAMPLE_PRESETS = [
     id: 'shopping',
     label: 'Shopping Website',
     tag: 'E-Commerce',
+    catches: 'Flags "simple" & missing gateway/deadline',
     text: 'Build a simple shopping website with login, product pages and payment options.',
   },
   {
     id: 'saas-crm',
     label: 'SaaS Client Portal',
     tag: 'B2B SaaS',
+    catches: 'Flags "modern" & "quickly" + missing auth scope',
     text: 'We need a modern web portal in React where our agency clients can log in, view project analytics, download invoices, and chat with our team. Need this done quickly.',
   },
   {
     id: 'booking-app',
     label: 'Clinic Booking App',
     tag: 'Healthcare / Mobile',
+    catches: 'Detects Stripe constraint + missing HIPAA/platform',
     text: 'Create a user-friendly mobile app for booking doctor appointments with email reminders, patient profiles, and online payment via Stripe.',
   },
   {
     id: 'redesign',
     label: 'Startup Website Redesign',
     tag: 'Marketing',
+    catches: 'Flags "super clean" & unstated CRM name',
     text: 'Looking to refresh our company website to look super clean and high-converting. Should include a pricing page, blog, and lead capture form connected to our CRM.',
   },
 ];

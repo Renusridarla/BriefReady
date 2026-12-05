@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
+  Bookmark,
   CheckCircle2,
   Clock,
   Eraser,
@@ -17,9 +18,19 @@ import {
   Radar,
   ShieldCheck,
   Sparkles,
+  Trash2,
 } from 'lucide-react';
 import { analyzeClientRequest } from '../services/api';
-import { SAMPLE_PRESETS, SAMPLE_REQUEST } from '../utils/formatters';
+import {
+  SAMPLE_PRESETS,
+  SAMPLE_REQUEST,
+  formatQuestionsAsEmail,
+} from '../utils/formatters';
+import {
+  deleteSavedDraft,
+  getSavedDrafts,
+  saveBriefDraft,
+} from '../utils/auth';
 import DemoBanner from './DemoBanner';
 import AnalysisResults from './AnalysisResults';
 import EditableBrief from './EditableBrief';
@@ -55,6 +66,7 @@ export default function AnalysisDashboard({
   onConsumePreset,
   currentUser = null,
   onOpenLogin,
+  onNotify,
 }) {
   const [requestText, setRequestText] = useState('');
   const [projectChannel, setProjectChannel] = useState('Email / Chat Request');
@@ -62,6 +74,9 @@ export default function AnalysisDashboard({
   const [error, setError] = useState('');
   const [analysisResult, setAnalysisResult] = useState(null);
   const [sessionHistory, setSessionHistory] = useState([]);
+  const [savedDrafts, setSavedDrafts] = useState(() =>
+    getSavedDrafts(currentUser?.id)
+  );
   const [workspaceTab, setWorkspaceTab] = useState('all');
 
   const [editableTitle, setEditableTitle] = useState('');
@@ -73,6 +88,7 @@ export default function AnalysisDashboard({
     setAnalysisResult(null);
     setEditableBrief(null);
     setEditableTitle('');
+    setSavedDrafts(getSavedDrafts(currentUser?.id));
   }, [currentUser?.id]);
 
   // Real-time local pre-flight diagnostic signals as user types
@@ -164,7 +180,53 @@ export default function AnalysisDashboard({
     if (!analysisResult) return;
     setEditableTitle(analysisResult.projectTitle);
     setEditableBrief(structuredClone(analysisResult.brief));
+    onNotify?.('Reset brief to generated defaults', 'info');
   };
+
+  const handleSaveDraft = () => {
+    if (!analysisResult || !editableBrief) return;
+    const updated = saveBriefDraft(currentUser?.id, {
+      projectTitle: editableTitle,
+      brief: editableBrief,
+      analysisResult,
+      requestText,
+    });
+    setSavedDrafts(updated);
+    onNotify?.(`Saved brief draft "${editableTitle}"`);
+  };
+
+  const handleLoadDraft = (draft) => {
+    setRequestText(draft.requestText || draft.analysisResult?.meta?.originalRequest || '');
+    setAnalysisResult(draft.analysisResult);
+    setEditableTitle(draft.projectTitle);
+    setEditableBrief(structuredClone(draft.brief));
+    onNotify?.(`Loaded draft "${draft.projectTitle}"`, 'info');
+  };
+
+  const handleDeleteDraft = (draftId) => {
+    const updated = deleteSavedDraft(currentUser?.id, draftId);
+    setSavedDrafts(updated);
+    onNotify?.('Deleted saved draft', 'info');
+  };
+
+  const handleQuickCopyEmail = async () => {
+    if (!analysisResult) return;
+    const text = formatQuestionsAsEmail(
+      analysisResult.clarificationQuestions,
+      editableTitle,
+      currentUser
+    );
+    await navigator.clipboard.writeText(text);
+    onNotify?.('Copied client follow-up email draft');
+  };
+
+  const highPriorityCount = useMemo(
+    () =>
+      analysisResult?.clarificationQuestions?.filter(
+        (q) => q.priority === 'High'
+      ).length || 0,
+    [analysisResult]
+  );
 
   const showDemoBanner =
     analysisResult?.meta?.mode === 'demo' ||
@@ -173,7 +235,7 @@ export default function AnalysisDashboard({
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       {/* Workspace Top Command Banner */}
-      <div className="relative mb-6 overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="no-print relative mb-6 overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-16 -top-16 h-60 w-60 rounded-full bg-violet-100/70 blur-3xl dark:bg-violet-600/20"
@@ -245,7 +307,7 @@ export default function AnalysisDashboard({
       </div>
 
       {showDemoBanner && (
-        <div className="mb-6">
+        <div className="no-print mb-6">
           <DemoBanner disclaimer={analysisResult?.meta?.disclaimer} />
         </div>
       )}
@@ -253,7 +315,7 @@ export default function AnalysisDashboard({
       {/* Main Split Workspace Grid: Sidebar + Main Studio */}
       <div className="grid items-start gap-6 lg:grid-cols-12">
         {/* Left Workspace Sidebar */}
-        <aside className="space-y-5 lg:col-span-4 xl:col-span-3">
+        <aside className="no-print space-y-5 lg:col-span-4 xl:col-span-3">
           {/* Live Input Pre-Flight Inspector */}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center gap-2">
@@ -429,6 +491,47 @@ export default function AnalysisDashboard({
             </div>
           )}
 
+          {/* Saved Brief Drafts (Opt-in per user) */}
+          {savedDrafts.length > 0 && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex items-center gap-2">
+                <Bookmark className="h-4 w-4 text-violet-600 dark:text-violet-400" />
+                <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                  Saved Brief Drafts
+                </h2>
+              </div>
+              <div className="mt-3 space-y-2">
+                {savedDrafts.map((draft) => (
+                  <div
+                    key={draft.id}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 dark:border-slate-800 dark:bg-slate-950/60"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleLoadDraft(draft)}
+                      className="min-w-0 flex-1 cursor-pointer text-left"
+                    >
+                      <p className="truncate text-xs font-bold text-slate-900 hover:text-violet-700 dark:text-white dark:hover:text-violet-300">
+                        {draft.projectTitle}
+                      </p>
+                      <p className="text-[10px] text-slate-400">
+                        {new Date(draft.savedAt).toLocaleDateString()}
+                      </p>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteDraft(draft.id)}
+                      aria-label={`Delete draft ${draft.projectTitle}`}
+                      className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Classification Rules Reference */}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center gap-2">
@@ -472,7 +575,7 @@ export default function AnalysisDashboard({
         {/* Right Main Studio Area */}
         <div className="space-y-6 lg:col-span-8 xl:col-span-9">
           {/* Request Input Studio */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+          <section className="no-print rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-slate-900">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <label
@@ -627,7 +730,7 @@ export default function AnalysisDashboard({
           {!isAnalyzing && analysisResult && editableBrief && (
             <div className="animate-fade-slide-up space-y-6">
               {/* Studio Mode Switcher Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-2 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-2 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {WORKSPACE_TABS.map((tab) => {
                     const Icon = tab.icon;
@@ -661,6 +764,8 @@ export default function AnalysisDashboard({
                   <AnalysisResults
                     requirements={analysisResult.requirements}
                     originalRequest={analysisResult.meta.originalRequest}
+                    highPriorityCount={highPriorityCount}
+                    onCopyClientEmail={handleQuickCopyEmail}
                   />
 
                   <div className="grid items-start gap-6 xl:grid-cols-12">
@@ -671,6 +776,9 @@ export default function AnalysisDashboard({
                         onTitleChange={setEditableTitle}
                         onBriefChange={setEditableBrief}
                         onReset={handleResetBrief}
+                        onSaveDraft={handleSaveDraft}
+                        onNotify={onNotify}
+                        currentUser={currentUser}
                       />
                     </div>
                     <div className="xl:col-span-5">
@@ -678,6 +786,7 @@ export default function AnalysisDashboard({
                         questions={analysisResult.clarificationQuestions}
                         projectTitle={editableTitle}
                         currentUser={currentUser}
+                        onNotify={onNotify}
                       />
                     </div>
                   </div>
@@ -688,6 +797,8 @@ export default function AnalysisDashboard({
                 <AnalysisResults
                   requirements={analysisResult.requirements}
                   originalRequest={analysisResult.meta.originalRequest}
+                  highPriorityCount={highPriorityCount}
+                  onCopyClientEmail={handleQuickCopyEmail}
                 />
               )}
 
@@ -699,6 +810,9 @@ export default function AnalysisDashboard({
                   onTitleChange={setEditableTitle}
                   onBriefChange={setEditableBrief}
                   onReset={handleResetBrief}
+                  onSaveDraft={handleSaveDraft}
+                  onNotify={onNotify}
+                  currentUser={currentUser}
                   defaultMode="split"
                 />
               )}
@@ -710,6 +824,7 @@ export default function AnalysisDashboard({
                   projectTitle={editableTitle}
                   showEmailDraft
                   currentUser={currentUser}
+                  onNotify={onNotify}
                 />
               )}
             </div>

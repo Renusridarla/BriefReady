@@ -98,7 +98,7 @@ const RESPONSE_SCHEMA = {
 
 function isTransientModelError(err) {
   const status = err?.status;
-  const msg = String(err?.message || '');
+  const msg = String(err?.message || '').toLowerCase();
   return (
     status === 500 ||
     status === 502 ||
@@ -106,8 +106,12 @@ function isTransientModelError(err) {
     status === 429 ||
     msg.includes('"code":503') ||
     msg.includes('"code":429') ||
-    msg.includes('UNAVAILABLE') ||
-    msg.includes('high demand')
+    msg.includes('unavailable') ||
+    msg.includes('high demand') ||
+    msg.includes('fetch failed') ||
+    msg.includes('etimedout') ||
+    msg.includes('econnreset') ||
+    msg.includes('socket hang up')
   );
 }
 
@@ -125,7 +129,11 @@ export async function analyzeWithGemini(requestText) {
   }
 
   const primaryModel = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
-  const candidateModels = [...new Set([primaryModel, 'gemini-2.5-flash-lite'])];
+  const candidateModels = [
+    primaryModel,
+    primaryModel,
+    'gemini-2.5-flash-lite',
+  ];
   const ai = new GoogleGenAI({ apiKey });
 
   const userPrompt = `Analyze the following client project request and return the structured JSON analysis.
@@ -137,6 +145,9 @@ ${requestText}
   let lastError;
   for (let i = 0; i < candidateModels.length; i++) {
     const model = candidateModels[i];
+    if (i > 0 && candidateModels[i] === candidateModels[i - 1] && !lastError) {
+      continue;
+    }
     try {
       const response = await ai.models.generateContent({
         model,
@@ -162,7 +173,7 @@ ${requestText}
         throw err;
       }
       if (i < candidateModels.length - 1) {
-        await sleep(600);
+        await sleep(500);
       }
     }
   }

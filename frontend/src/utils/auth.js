@@ -197,3 +197,47 @@ export function getInitials(name = '') {
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
+
+function getDraftsKey(userId) {
+  return `briefready_drafts_${userId || 'guest'}`;
+}
+
+export function getSavedDrafts(userId) {
+  try {
+    const raw = localStorage.getItem(getDraftsKey(userId));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveBriefDraft(userId, draftPayload) {
+  const existing = getSavedDrafts(userId);
+  const newDraft = {
+    id: `draft-${Date.now()}`,
+    savedAt: new Date().toISOString(),
+    ...draftPayload,
+  };
+  const updated = [
+    newDraft,
+    ...existing.filter((d) => d.projectTitle !== draftPayload.projectTitle),
+  ].slice(0, 8);
+  try {
+    localStorage.setItem(getDraftsKey(userId), JSON.stringify(updated));
+  } catch {
+    // ignore storage errors
+  }
+  return updated;
+}
+
+export function deleteSavedDraft(userId, draftId) {
+  const updated = getSavedDrafts(userId).filter((d) => d.id !== draftId);
+  try {
+    localStorage.setItem(getDraftsKey(userId), JSON.stringify(updated));
+  } catch {
+    // ignore storage errors
+  }
+  return updated;
+}

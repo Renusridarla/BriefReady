@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import LandingPage from './components/LandingPage';
 import AnalysisDashboard from './components/AnalysisDashboard';
 import LoginPage from './components/LoginPage';
+import Toast from './components/Toast';
 import { fetchApiHealth } from './services/api';
 import { clearActiveSession, getActiveSession } from './utils/auth';
 
@@ -23,6 +24,18 @@ export default function App() {
   const [pendingPreset, setPendingPreset] = useState(null);
   const [theme, setTheme] = useState(getInitialTheme);
   const [currentUser, setCurrentUser] = useState(getActiveSession);
+  const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
+
+  const showToast = useCallback((message, tone = 'success') => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    setToast({ message, tone });
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+    }, 2800);
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -43,7 +56,11 @@ export default function App() {
   }, []);
 
   const handleToggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      showToast(`Switched to ${next === 'dark' ? 'Dark' : 'Light'} Mode`, 'info');
+      return next;
+    });
   };
 
   const navigateTo = (view) => {
@@ -66,6 +83,7 @@ export default function App() {
 
   const handleLoginSuccess = (user) => {
     setCurrentUser(user);
+    showToast(`Signed in as ${user.name}`);
     navigateTo('dashboard');
   };
 
@@ -73,6 +91,7 @@ export default function App() {
     clearActiveSession();
     setCurrentUser(null);
     setPendingPreset(null);
+    showToast('Signed out cleanly', 'info');
     navigateTo('login');
   };
 
@@ -111,11 +130,13 @@ export default function App() {
             onConsumePreset={() => setPendingPreset(null)}
             currentUser={currentUser}
             onOpenLogin={() => navigateTo('login')}
+            onNotify={showToast}
           />
         )}
       </main>
 
       <Footer onNavigate={navigateTo} />
+      <Toast toast={toast} onDismiss={() => setToast(null)} />
     </div>
   );
 }

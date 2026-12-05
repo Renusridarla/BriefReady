@@ -17,6 +17,7 @@ export default function ClarificationQuestions({
   projectTitle,
   showEmailDraft = false,
   currentUser = null,
+  onNotify,
 }) {
   const [checkedMap, setCheckedMap] = useState({});
   const [priorityFilter, setPriorityFilter] = useState('All');
@@ -51,6 +52,7 @@ export default function ClarificationQuestions({
   const handleCopyOne = async (question, idx) => {
     await navigator.clipboard.writeText(question);
     setCopiedIndex(idx);
+    onNotify?.('Copied clarification question');
     setTimeout(() => setCopiedIndex(null), 1800);
   };
 
@@ -58,17 +60,19 @@ export default function ClarificationQuestions({
     const text = formatQuestionsForCopy(questions, projectTitle);
     await navigator.clipboard.writeText(text);
     setCopiedMode('all');
+    onNotify?.('Copied all clarification questions');
     setTimeout(() => setCopiedMode(null), 2000);
   };
 
   const handleCopyEmail = async () => {
     await navigator.clipboard.writeText(generatedEmailDraft);
     setCopiedMode('email');
+    onNotify?.('Copied client follow-up email draft');
     setTimeout(() => setCopiedMode(null), 2000);
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+    <div className="no-print rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300">

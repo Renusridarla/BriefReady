@@ -73,6 +73,17 @@ const WORKFLOW_STEPS = [
 
 export default function LandingPage({ onGetStarted, onTryPreset }) {
   const [previewTab, setPreviewTab] = useState('classification');
+  const [quickInput, setQuickInput] = useState('');
+
+  const handleQuickHeroSubmit = (e) => {
+    e.preventDefault();
+    const text = quickInput.trim();
+    if (text.length >= 5) {
+      onTryPreset(text);
+    } else {
+      onGetStarted();
+    }
+  };
 
   return (
     <div className="bg-slate-50 dark:bg-slate-950">
@@ -137,6 +148,28 @@ export default function LandingPage({ onGetStarted, onTryPreset }) {
                   <span>Run Sample Request</span>
                 </button>
               </div>
+
+              {/* Instant Hero Quick-Analyze Input */}
+              <form
+                onSubmit={handleQuickHeroSubmit}
+                className="mt-5 flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white/90 p-2 shadow-sm sm:flex-row sm:items-center dark:border-slate-700 dark:bg-slate-950/70"
+              >
+                <input
+                  type="text"
+                  value={quickInput}
+                  onChange={(e) => setQuickInput(e.target.value)}
+                  placeholder="Paste any client request here to analyze instantly..."
+                  aria-label="Quick client request input"
+                  className="flex-1 bg-transparent px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none dark:text-slate-100"
+                />
+                <button
+                  type="submit"
+                  className="cursor-pointer inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-violet-700 dark:bg-violet-600 dark:hover:bg-violet-500"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>Analyze Now</span>
+                </button>
+              </form>
 
               {/* Trust / Capability Strip */}
               <div className="mt-9 grid grid-cols-3 gap-4 border-t border-slate-200/80 pt-6 dark:border-slate-800">
@@ -669,7 +702,12 @@ export default function LandingPage({ onGetStarted, onTryPreset }) {
                   </p>
                 </div>
 
-                <div className="mt-4 flex justify-end">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                  {preset.catches && (
+                    <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                      ✓ {preset.catches}
+                    </span>
+                  )}
                   <button
                     type="button"
                     onClick={() => onTryPreset(preset.text)}

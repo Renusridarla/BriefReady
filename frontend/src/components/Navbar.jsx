@@ -28,35 +28,35 @@ export default function Navbar({
   const isDark = theme === 'dark';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-900/85">
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-8">
+    <header className="no-print sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-900/85">
+      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="flex shrink-0 items-center gap-6 lg:gap-8">
           <button
             type="button"
             onClick={() => onNavigate('landing')}
-            className="cursor-pointer focus:outline-none"
+            className="shrink-0 cursor-pointer whitespace-nowrap focus:outline-none"
             aria-label="BriefReady Home"
           >
             <Logo />
           </button>
 
           {currentView === 'landing' && (
-            <div className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+            <div className="hidden xl:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
               <a
                 href="#how-it-works"
-                className="transition-colors hover:text-violet-700 dark:hover:text-violet-400"
+                className="whitespace-nowrap transition-colors hover:text-violet-700 dark:hover:text-violet-400"
               >
                 How It Works
               </a>
               <a
                 href="#classification"
-                className="transition-colors hover:text-violet-700 dark:hover:text-violet-400"
+                className="whitespace-nowrap transition-colors hover:text-violet-700 dark:hover:text-violet-400"
               >
                 Classification Rules
               </a>
               <a
                 href="#examples"
-                className="transition-colors hover:text-violet-700 dark:hover:text-violet-400"
+                className="whitespace-nowrap transition-colors hover:text-violet-700 dark:hover:text-violet-400"
               >
                 Examples
               </a>
@@ -64,12 +64,12 @@ export default function Navbar({
           )}
         </div>
 
-        <nav className="flex items-center gap-2 sm:gap-3">
-          <div className="hidden sm:flex items-center rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-800/80">
+        <nav className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+          <div className="hidden md:flex shrink-0 items-center rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-800/80">
             <button
               type="button"
               onClick={() => onNavigate('landing')}
-              className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+              className={`cursor-pointer whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                 currentView === 'landing'
                   ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
@@ -80,7 +80,7 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => onNavigate('dashboard')}
-              className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+              className={`cursor-pointer whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                 currentView === 'dashboard'
                   ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
@@ -97,18 +97,18 @@ export default function Navbar({
                   ? 'No Gemini API key configured on backend — running sample Demo Mode'
                   : `Connected to Gemini (${apiStatus.model || 'gemini-2.5-flash'})`
               }
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+              className={`hidden sm:inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold ${
                 isDemo
                   ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300'
                   : 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300'
               }`}
             >
               {isDemo ? (
-                <Terminal className="h-3.5 w-3.5" />
+                <Terminal className="h-3.5 w-3.5 shrink-0" />
               ) : (
-                <Sparkles className="h-3.5 w-3.5" />
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
               )}
-              <span className="hidden md:inline">
+              <span className="hidden lg:inline">
                 {isDemo ? 'Demo Mode' : 'Gemini AI'}
               </span>
             </span>
@@ -120,36 +120,36 @@ export default function Navbar({
             onClick={onToggleTheme}
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
             title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:border-violet-300 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-violet-500/50 dark:hover:text-violet-300"
+            className="cursor-pointer inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:border-violet-300 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-violet-500/50 dark:hover:text-violet-300"
           >
             {isDark ? (
               <>
-                <Sun className="h-4 w-4 text-amber-400" />
-                <span className="hidden lg:inline">Light</span>
+                <Sun className="h-4 w-4 shrink-0 text-amber-400" />
+                <span className="hidden xl:inline">Light</span>
               </>
             ) : (
               <>
-                <Moon className="h-4 w-4 text-violet-600" />
-                <span className="hidden lg:inline">Dark</span>
+                <Moon className="h-4 w-4 shrink-0 text-violet-600" />
+                <span className="hidden xl:inline">Dark</span>
               </>
             )}
           </button>
 
           {/* User Auth Controls */}
           {currentUser ? (
-            <div className="relative">
+            <div className="relative shrink-0">
               <button
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white py-1.5 pl-2 pr-2.5 text-xs font-semibold text-slate-800 shadow-2xs transition-colors hover:border-violet-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-violet-500/50"
+                className="cursor-pointer inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white py-1.5 pl-2 pr-2.5 text-xs font-semibold text-slate-800 shadow-2xs transition-colors hover:border-violet-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-violet-500/50"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-violet-600 text-[10px] font-bold text-white">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-violet-600 text-[10px] font-bold text-white">
                   {getInitials(currentUser.name)}
                 </span>
                 <span className="hidden sm:inline max-w-[110px] truncate">
                   {currentUser.name}
                 </span>
-                <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400" />
               </button>
 
               {menuOpen && (
@@ -204,13 +204,13 @@ export default function Navbar({
             <button
               type="button"
               onClick={onOpenLogin}
-              className={`cursor-pointer inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+              className={`cursor-pointer inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
                 currentView === 'login'
                   ? 'border-violet-400 bg-violet-50 text-violet-700 dark:border-violet-500/50 dark:bg-violet-500/15 dark:text-violet-300'
                   : 'border-slate-200 bg-white text-slate-700 hover:border-violet-300 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-violet-500/50'
               }`}
             >
-              <LogIn className="h-3.5 w-3.5" />
+              <LogIn className="h-3.5 w-3.5 shrink-0" />
               <span>Sign In</span>
             </button>
           )}
@@ -219,13 +219,39 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => onNavigate('dashboard')}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-violet-600/25 transition-all hover:bg-violet-700 hover:shadow-md hover:shadow-violet-600/25"
+              className="cursor-pointer inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-violet-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-violet-600/25 transition-all hover:bg-violet-700 sm:px-4 sm:text-sm"
             >
               <span>Get Started</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4 shrink-0" />
             </button>
           )}
         </nav>
+      </div>
+
+      {/* Compact sub-bar on mobile/small tablets so Overview & Workspace are always 1 tap away */}
+      <div className="flex items-center justify-center gap-2 border-t border-slate-100 px-4 py-2 md:hidden dark:border-slate-800/80">
+        <button
+          type="button"
+          onClick={() => onNavigate('landing')}
+          className={`cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold ${
+            currentView === 'landing'
+              ? 'bg-violet-600 text-white'
+              : 'text-slate-600 dark:text-slate-300'
+          }`}
+        >
+          Overview
+        </button>
+        <button
+          type="button"
+          onClick={() => onNavigate('dashboard')}
+          className={`cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold ${
+            currentView === 'dashboard'
+              ? 'bg-violet-600 text-white'
+              : 'text-slate-600 dark:text-slate-300'
+          }`}
+        >
+          Workspace
+        </button>
       </div>
     </header>
   );

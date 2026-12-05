@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  BookmarkPlus,
   Check,
   Columns2,
   Copy,
@@ -8,6 +9,7 @@ import {
   FileEdit,
   Pencil,
   Plus,
+  Printer,
   RotateCcw,
   ShieldAlert,
   Trash2,
@@ -82,7 +84,7 @@ function EditableStringList({
   );
 }
 
-function BriefDocumentPreview({ projectTitle, brief }) {
+function BriefDocumentPreview({ projectTitle, brief, currentUser }) {
   const renderList = (items, emptyText) =>
     items && items.length > 0 ? (
       <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-300">
@@ -96,12 +98,25 @@ function BriefDocumentPreview({ projectTitle, brief }) {
       </p>
     );
 
+  const today = new Date().toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+
   return (
-    <div className="space-y-5 p-6">
+    <div className="print-brief-sheet space-y-5 p-6">
       <div className="border-b border-slate-100 pb-4 dark:border-slate-800">
-        <span className="text-[11px] font-bold uppercase tracking-widest text-violet-600 dark:text-violet-400">
-          Project Brief Document
-        </span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-violet-600 dark:text-violet-400">
+            Project Brief Document
+          </span>
+          <span className="text-[11px] text-slate-400">
+            {currentUser && !currentUser.isGuest
+              ? `Prepared by ${currentUser.name} (${currentUser.role}) · ${today}`
+              : `Generated ${today}`}
+          </span>
+        </div>
         <h2 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
           {projectTitle || 'Untitled Project Brief'}
         </h2>
@@ -177,6 +192,9 @@ export default function EditableBrief({
   onTitleChange,
   onBriefChange,
   onReset,
+  onSaveDraft,
+  onNotify,
+  currentUser = null,
   defaultMode = 'edit',
 }) {
   const [copied, setCopied] = useState(false);
@@ -186,6 +204,7 @@ export default function EditableBrief({
     const formatted = formatBriefForCopy(projectTitle, brief);
     await navigator.clipboard.writeText(formatted);
     setCopied(true);
+    onNotify?.('Copied complete brief to clipboard');
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -202,6 +221,16 @@ export default function EditableBrief({
     link.download = `${safeName || 'project-brief'}.md`;
     link.click();
     URL.revokeObjectURL(url);
+    onNotify?.(`Downloaded ${safeName || 'project-brief'}.md`);
+  };
+
+  const handlePrintPdf = () => {
+    if (mode === 'edit') {
+      setMode('preview');
+      setTimeout(() => window.print(), 120);
+    } else {
+      window.print();
+    }
   };
 
   const updateField = (field, value) => {
@@ -209,7 +238,7 @@ export default function EditableBrief({
   };
 
   const editorPanel = (
-    <div className="space-y-5 p-5">
+    <div className="no-print space-y-5 p-5">
       <div>
         <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Project Title
@@ -299,7 +328,7 @@ export default function EditableBrief({
   return (
     <div className="rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+      <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300">
             <FileEdit className="h-4.5 w-4.5" />
@@ -309,7 +338,7 @@ export default function EditableBrief({
               Generated Project Brief
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Confirmed scope only — edit inline, split-view, or preview document
+              Confirmed scope only — edit inline, preview, or export PDF
             </p>
           </div>
         </div>
@@ -355,6 +384,18 @@ export default function EditableBrief({
             </button>
           </div>
 
+          {onSaveDraft && (
+            <button
+              type="button"
+              onClick={onSaveDraft}
+              title="Save Brief Draft to your account"
+              className="cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600 transition-colors hover:border-violet-300 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-violet-500/40 dark:hover:text-violet-300"
+            >
+              <BookmarkPlus className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Save Draft</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onReset}
@@ -362,6 +403,16 @@ export default function EditableBrief({
             className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
           >
             <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handlePrintPdf}
+            title="Save PDF / Print Brief"
+            className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">PDF</span>
           </button>
 
           <button
@@ -376,7 +427,7 @@ export default function EditableBrief({
           <button
             type="button"
             onClick={handleCopyBrief}
-            className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-violet-700"
+            className="cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-violet-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-violet-700"
           >
             {copied ? (
               <>
@@ -394,7 +445,7 @@ export default function EditableBrief({
       </div>
 
       {/* Guardrail Note */}
-      <div className="mx-5 mt-4 flex items-center gap-2 rounded-xl border border-violet-100 bg-violet-50/70 px-3.5 py-2 text-xs text-violet-900 dark:border-violet-500/25 dark:bg-violet-500/10 dark:text-violet-200">
+      <div className="no-print mx-5 mt-4 flex items-center gap-2 rounded-xl border border-violet-100 bg-violet-50/70 px-3.5 py-2 text-xs text-violet-900 dark:border-violet-500/25 dark:bg-violet-500/10 dark:text-violet-200">
         <ShieldAlert className="h-4 w-4 shrink-0 text-violet-600 dark:text-violet-400" />
         <span>
           Assumptions are never added as confirmed scope. Unresolved fields
@@ -403,12 +454,20 @@ export default function EditableBrief({
       </div>
 
       {mode === 'preview' ? (
-        <BriefDocumentPreview projectTitle={projectTitle} brief={brief} />
+        <BriefDocumentPreview
+          projectTitle={projectTitle}
+          brief={brief}
+          currentUser={currentUser}
+        />
       ) : mode === 'split' ? (
         <div className="grid divide-y divide-slate-100 xl:grid-cols-2 xl:divide-x xl:divide-y-0 dark:divide-slate-800">
           <div>{editorPanel}</div>
           <div className="bg-slate-50/40 dark:bg-slate-950/40">
-            <BriefDocumentPreview projectTitle={projectTitle} brief={brief} />
+            <BriefDocumentPreview
+              projectTitle={projectTitle}
+              brief={brief}
+              currentUser={currentUser}
+            />
           </div>
         </div>
       ) : (

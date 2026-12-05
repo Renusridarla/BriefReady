@@ -5,6 +5,7 @@ import {
   FileText,
   Gauge,
   ListChecks,
+  Mail,
   Quote,
   Search,
   XCircle,
@@ -55,7 +56,15 @@ const CATEGORY_CONFIG = {
   },
 };
 
-function HighlightedRequest({ originalRequest, requirements }) {
+function makeCardId(reqName) {
+  return `req-${reqName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+}
+
+function HighlightedRequest({
+  originalRequest,
+  requirements,
+  onJumpToRequirement,
+}) {
   const segments = useMemo(() => {
     if (!originalRequest) return [];
 
@@ -119,29 +128,36 @@ function HighlightedRequest({ originalRequest, requirements }) {
         }
         const style =
           part.status === 'Confirmed'
-            ? 'bg-emerald-100 text-emerald-900 decoration-emerald-500 dark:bg-emerald-500/25 dark:text-emerald-200 dark:decoration-emerald-400'
-            : 'bg-orange-100 text-orange-900 decoration-orange-500 dark:bg-orange-500/25 dark:text-orange-200 dark:decoration-orange-400';
+            ? 'bg-emerald-100 text-emerald-900 decoration-emerald-500 hover:bg-emerald-200 dark:bg-emerald-500/25 dark:text-emerald-200 dark:decoration-emerald-400 dark:hover:bg-emerald-500/40'
+            : 'bg-orange-100 text-orange-900 decoration-orange-500 hover:bg-orange-200 dark:bg-orange-500/25 dark:text-orange-200 dark:decoration-orange-400 dark:hover:bg-orange-500/40';
         return (
-          <mark
+          <button
             key={index}
-            title={`${part.status}: ${part.name}`}
-            className={`rounded px-1 py-0.5 font-medium underline decoration-2 underline-offset-2 ${style}`}
+            type="button"
+            onClick={() => onJumpToRequirement(part.name)}
+            title={`Jump to ${part.status}: ${part.name}`}
+            className={`cursor-pointer rounded px-1 py-0.5 font-medium underline decoration-2 underline-offset-2 transition-colors ${style}`}
           >
             {part.text}
-          </mark>
+          </button>
         );
       })}
     </p>
   );
 }
 
-function RequirementCard({ req }) {
+function RequirementCard({ req, isHighlighted }) {
   const cfg = CATEGORY_CONFIG[req.status] || CATEGORY_CONFIG.Unclear;
   const Icon = cfg.icon;
 
   return (
     <div
-      className={`rounded-xl border ${cfg.cardBorder} bg-white p-4 shadow-2xs transition-all hover:shadow-sm dark:bg-slate-900/90`}
+      id={makeCardId(req.name)}
+      className={`rounded-xl border ${cfg.cardBorder} bg-white p-4 shadow-2xs transition-all hover:shadow-sm dark:bg-slate-900/90 ${
+        isHighlighted
+          ? 'ring-2 ring-violet-500 ring-offset-2 dark:ring-offset-slate-900'
+          : ''
+      }`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-start gap-2.5">
@@ -192,9 +208,15 @@ function RequirementCard({ req }) {
   );
 }
 
-export default function AnalysisResults({ requirements, originalRequest }) {
+export default function AnalysisResults({
+  requirements,
+  originalRequest,
+  highPriorityCount = 0,
+  onCopyClientEmail,
+}) {
   const [activeTab, setActiveTab] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [highlightedName, setHighlightedName] = useState(null);
 
   const filteredRequirements = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -237,24 +259,41 @@ export default function AnalysisResults({ requirements, originalRequest }) {
     confirmedPct >= 70
       ? {
           text: 'Strong Scope Clarity',
+          tip: 'Scope is well-defined—confirm remaining timeline details before kickoff.',
           tone: 'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-500/15 dark:border-emerald-500/30',
         }
       : confirmedPct >= 40
         ? {
-            text: 'Clarification Needed Before Kickoff',
+            text: 'Clarification Needed',
+            tip:
+              highPriorityCount > 0
+                ? `Ask the ${highPriorityCount} High-Priority question${highPriorityCount > 1 ? 's' : ''} before quoting.`
+                : 'Clarify open items with the client before locking scope.',
             tone: 'text-amber-800 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-500/15 dark:border-amber-500/30',
           }
         : {
-            text: 'High Ambiguity — Ask Client First',
+            text: 'High Ambiguity',
+            tip: 'Send the clarification checklist first—too many core specs are missing.',
             tone: 'text-rose-700 bg-rose-50 border-rose-200 dark:text-rose-300 dark:bg-rose-500/15 dark:border-rose-500/30',
           };
+
+  const handleJumpToRequirement = (reqName) => {
+    setActiveTab('All');
+    setSearchQuery('');
+    setHighlightedName(reqName);
+    setTimeout(() => {
+      const el = document.getElementById(makeCardId(reqName));
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 50);
+    setTimeout(() => setHighlightedName(null), 2200);
+  };
 
   const categoriesToShow =
     activeTab === 'All' ? ['Confirmed', 'Unclear', 'Missing'] : [activeTab];
 
   return (
-    <section className="space-y-6">
-      {/* Clarity Score + Metrics Strip */}
+    <section className="no-print space-y-6">
+      {/* Clarity Score + Action Bar + Metrics Strip */}
       <div className="grid gap-4 xl:grid-cols-12">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs xl:col-span-5 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -296,6 +335,22 @@ export default function AnalysisResults({ requirements, originalRequest }) {
               className="bg-rose-400 transition-all"
               title={`Missing: ${missingPct}%`}
             />
+          </div>
+
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+            <p className="text-xs text-slate-600 dark:text-slate-300">
+              {readinessLabel.tip}
+            </p>
+            {onCopyClientEmail && (
+              <button
+                type="button"
+                onClick={onCopyClientEmail}
+                className="cursor-pointer inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-violet-50 px-2.5 py-1.5 text-[11px] font-semibold text-violet-700 transition-colors hover:bg-violet-100 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25"
+              >
+                <Mail className="h-3 w-3" />
+                <span>Copy Client Email</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -351,13 +406,13 @@ export default function AnalysisResults({ requirements, originalRequest }) {
         </div>
       </div>
 
-      {/* Original Request with Evidence Highlights */}
+      {/* Original Request with Interactive Click-to-Jump Highlights */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <FileText className="h-4 w-4 text-violet-600 dark:text-violet-400" />
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Original Client Request (Evidence Highlighted)
+              Original Client Request (Click highlighted evidence to inspect)
             </h3>
           </div>
           <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
@@ -375,6 +430,7 @@ export default function AnalysisResults({ requirements, originalRequest }) {
           <HighlightedRequest
             originalRequest={originalRequest}
             requirements={requirements}
+            onJumpToRequirement={handleJumpToRequirement}
           />
         </div>
       </div>
@@ -470,7 +526,11 @@ export default function AnalysisResults({ requirements, originalRequest }) {
                 ) : (
                   <div className="grid gap-3.5 md:grid-cols-2">
                     {items.map((req, idx) => (
-                      <RequirementCard key={`${status}-${idx}`} req={req} />
+                      <RequirementCard
+                        key={`${status}-${idx}`}
+                        req={req}
+                        isHighlighted={highlightedName === req.name}
+                      />
                     ))}
                   </div>
                 )}
