@@ -5,6 +5,7 @@ import rateLimit from 'express-rate-limit';
 import analyzeRoutes from './routes/analyzeRoutes.js';
 
 const app = express();
+app.set('trust proxy', 1);
 
 app.use(helmet());
 app.use(
