@@ -10,7 +10,11 @@ const { isGeminiConfigured } = await import('./controllers/analyzeController.js'
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  const mode = isGeminiConfigured() ? 'Live Gemini AI' : 'Demo Mode (no GEMINI_API_KEY)';
-  console.log(`BriefReady API running on http://localhost:${PORT} [${mode}]`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    const mode = isGeminiConfigured() ? 'Live Gemini AI' : 'Demo Mode (no GEMINI_API_KEY)';
+    console.log(`BriefReady API running on http://localhost:${PORT} [${mode}]`);
+  });
+}
+
+export default app;
