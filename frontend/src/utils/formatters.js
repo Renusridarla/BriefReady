@@ -88,12 +88,17 @@ export function formatQuestionsForCopy(questions, projectTitle) {
 /**
  * Format clarification questions into a polite, ready-to-send client email draft.
  */
-export function formatQuestionsAsEmail(questions, projectTitle) {
+export function formatQuestionsAsEmail(questions, projectTitle, user = null) {
   const title = projectTitle || 'your project';
   const lines =
     questions && questions.length > 0
       ? questions.map((q, idx) => `${idx + 1}. ${q.question}`)
       : ['1. Could you share any additional scope or timeline details?'];
+
+  const signOff =
+    user && !user.isGuest && user.name
+      ? `${user.name}${user.role ? ` — ${user.role}` : ''}`
+      : '';
 
   return [
     `Subject: Quick Clarification Questions — ${title}`,
@@ -107,5 +112,6 @@ export function formatQuestionsAsEmail(questions, projectTitle) {
     'Once we confirm these details, I will finalize the project brief and timeline.',
     '',
     'Best regards,',
+    ...(signOff ? [signOff] : []),
   ].join('\n');
 }

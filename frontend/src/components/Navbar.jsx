@@ -1,5 +1,17 @@
-import { ArrowRight, Moon, Sparkles, Sun, Terminal } from 'lucide-react';
+import { useState } from 'react';
+import {
+  ArrowRight,
+  ChevronDown,
+  LogIn,
+  LogOut,
+  Moon,
+  Sparkles,
+  Sun,
+  Terminal,
+  UserCog,
+} from 'lucide-react';
 import Logo from './Logo';
+import { getInitials } from '../utils/auth';
 
 export default function Navbar({
   currentView,
@@ -7,7 +19,11 @@ export default function Navbar({
   apiStatus,
   theme,
   onToggleTheme,
+  currentUser,
+  onOpenLogin,
+  onLogout,
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const isDemo = apiStatus?.mode !== 'gemini';
   const isDark = theme === 'dark';
 
@@ -92,10 +108,9 @@ export default function Navbar({
               ) : (
                 <Sparkles className="h-3.5 w-3.5" />
               )}
-              <span className="hidden xs:inline">
+              <span className="hidden md:inline">
                 {isDemo ? 'Demo Mode' : 'Gemini AI'}
               </span>
-              <span className="xs:hidden">{isDemo ? 'Demo' : 'Gemini'}</span>
             </span>
           )}
 
@@ -110,17 +125,97 @@ export default function Navbar({
             {isDark ? (
               <>
                 <Sun className="h-4 w-4 text-amber-400" />
-                <span className="hidden md:inline">Light</span>
+                <span className="hidden lg:inline">Light</span>
               </>
             ) : (
               <>
                 <Moon className="h-4 w-4 text-violet-600" />
-                <span className="hidden md:inline">Dark</span>
+                <span className="hidden lg:inline">Dark</span>
               </>
             )}
           </button>
 
-          {currentView === 'landing' ? (
+          {/* User Auth Controls */}
+          {currentUser ? (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                className="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white py-1.5 pl-2 pr-2.5 text-xs font-semibold text-slate-800 shadow-2xs transition-colors hover:border-violet-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-violet-500/50"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-violet-600 text-[10px] font-bold text-white">
+                  {getInitials(currentUser.name)}
+                </span>
+                <span className="hidden sm:inline max-w-[110px] truncate">
+                  {currentUser.name}
+                </span>
+                <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+              </button>
+
+              {menuOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-10"
+                    onClick={() => setMenuOpen(false)}
+                  />
+                  <div className="absolute right-0 z-20 mt-2 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                    <div className="border-b border-slate-100 px-3 py-2 dark:border-slate-800">
+                      <p className="text-xs font-bold text-slate-900 dark:text-white">
+                        {currentUser.name}
+                      </p>
+                      <p className="text-[11px] text-violet-600 dark:text-violet-400">
+                        {currentUser.role}
+                      </p>
+                      {currentUser.email && (
+                        <p className="truncate text-[11px] text-slate-400">
+                          {currentUser.email}
+                        </p>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onOpenLogin();
+                      }}
+                      className="mt-1 flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      <UserCog className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" />
+                      <span>Switch Account</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onLogout();
+                      }}
+                      className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-rose-600 transition-colors hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenLogin}
+              className={`cursor-pointer inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                currentView === 'login'
+                  ? 'border-violet-400 bg-violet-50 text-violet-700 dark:border-violet-500/50 dark:bg-violet-500/15 dark:text-violet-300'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-violet-300 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-violet-500/50'
+              }`}
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              <span>Sign In</span>
+            </button>
+          )}
+
+          {currentView === 'landing' && (
             <button
               type="button"
               onClick={() => onNavigate('dashboard')}
@@ -128,14 +223,6 @@ export default function Navbar({
             >
               <span>Get Started</span>
               <ArrowRight className="h-4 w-4" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => onNavigate('landing')}
-              className="sm:hidden cursor-pointer rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-            >
-              Overview
             </button>
           )}
         </nav>
